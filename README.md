@@ -1,25 +1,15 @@
-# pn-api-gateway (Premier Nuts ERP - API Gateway)
+# Premier Nuts API Gateway (`pn-api-gateway`)
 
-Dịch vụ định tuyến API Gateway trung tâm cho hệ thống **Premier Nuts ERP**.
+Cổng API trung tâm (Spring Cloud Gateway WebMvc) tiếp nhận toàn bộ yêu cầu từ Frontend (`pn-fe-erp`), xử lý CORS tập trung (hỗ trợ cả `localhost` và mạng LAN) và định tuyến đến các backend microservices.
 
-## 🛠 Công nghệ sử dụng
-- **Framework:** Spring Boot 4.1.2
-- **Java:** Java 27 (Tương thích bytecode Java 27 / LTS 21 & 17)
-- **Spring Cloud:** Spring Cloud Gateway (Server WebMVC) 2025.1.4
-- **Công cụ giám sát:** Spring Boot Actuator
-- **Cổng mặc định (Port):** `8080`
+## Cổng Mạng & Định Tuyến
+- **Port**: `9000`
+- `/actuator/identity/**` → `pn-identity` (`:9001`)
+- `/actuator/hrm/**` → `pn-hrm` (`:9002`)
+- `/api/v1/hrm/**`, `/api/v1/banks/**` → `pn-hrm` (`:9002`)
+- `/api/v1/**` → `pn-identity` (`:9001`)
 
-## 🚀 Khởi chạy dự án
-
-### Chạy bằng Maven Wrapper:
+## Khởi Chạy
 ```powershell
-./mvnw spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
-
-### Build file JAR:
-```powershell
-./mvnw clean package
-```
-
-### Health Check:
-- URL: `http://localhost:8080/actuator/health`

@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: pn-api-gateway
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
 
   cloud:
     gateway:
@@ -26,6 +30,42 @@ spring:
                 - StripPrefix=2
                 - PrefixPath=/actuator
 
+            - id: pn-ticket-actuator-health
+              uri: ${TICKET_SERVICE_URL:http://localhost:9003}
+              predicates:
+                - Path=/actuator/ticket/**
+              filters:
+                - StripPrefix=2
+                - PrefixPath=/actuator
+
+            - id: pn-ecommerce-actuator-health
+              uri: ${ECOMMERCE_SERVICE_URL:http://localhost:9004}
+              predicates:
+                - Path=/actuator/ecommerce/**
+              filters:
+                - StripPrefix=2
+                - PrefixPath=/actuator
+
+            - id: pn-ticket-tasks-api
+              uri: ${TICKET_SERVICE_URL:http://localhost:9003}
+              predicates:
+                - Path=/api/v1/tasks/**
+
+            - id: pn-ticket-notifications-api
+              uri: ${TICKET_SERVICE_URL:http://localhost:9003}
+              predicates:
+                - Path=/api/v1/notifications/**
+
+            - id: pn-ticket-files-api
+              uri: ${TICKET_SERVICE_URL:http://localhost:9003}
+              predicates:
+                - Path=/api/v1/files/**
+
+            - id: pn-ecommerce-api
+              uri: ${ECOMMERCE_SERVICE_URL:http://localhost:9004}
+              predicates:
+                - Path=/api/v1/ecommerce/**
+
             - id: pn-hrm-api
               uri: ${HRM_SERVICE_URL:http://localhost:9002}
               predicates:
@@ -40,6 +80,37 @@ spring:
               uri: ${IDENTITY_SERVICE_URL:http://localhost:9001}
               predicates:
                 - Path=/api/v1/**
+
+pn:
+  cors:
+    path-pattern: "/**"
+    max-age-seconds: 3600
+    allowed-origin-patterns:
+      - "http://localhost:5173"
+      - "http://localhost:4173"
+      - "http://localhost:3000"
+      - "http://127.0.0.1:5173"
+      - "http://localhost:9000"
+      - "http://127.0.0.1:9000"
+      - "http://192.168.*:5173"
+      - "http://192.168.*:4173"
+      - "http://192.168.*:3000"
+      - "http://10.*:5173"
+      - "http://172.*:5173"
+    allowed-methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "PATCH"
+      - "DELETE"
+      - "OPTIONS"
+    allowed-headers:
+      - "Authorization"
+      - "Content-Type"
+      - "Accept"
+      - "Origin"
+      - "X-Requested-With"
+      - "Accept-Language"
 
 management:
   endpoints:

@@ -1,5 +1,6 @@
 package com.premiernuts.gateway.config;
 
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -8,41 +9,71 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
+@ConfigurationProperties(prefix = "pn.cors")
 public class CorsConfig {
 
-    private static final List<String> ALLOWED_ORIGIN_PATTERNS = List.of(
-            "http://localhost:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:5173",
-            "http://localhost:9000",
-            "http://127.0.0.1:9000"
-    );
+    private String pathPattern = "/**";
+    private Long maxAgeSeconds = 3600L;
+    private List<String> allowedOriginPatterns = new ArrayList<>();
+    private List<String> allowedMethods = new ArrayList<>();
+    private List<String> allowedHeaders = new ArrayList<>();
 
-    private static final List<String> ALLOWED_METHODS = List.of(
-            "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
-    );
+    public String getPathPattern() {
+        return pathPattern;
+    }
 
-    private static final List<String> ALLOWED_HEADERS = List.of(
-            "Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With", "Accept-Language"
-    );
+    public void setPathPattern(String pathPattern) {
+        this.pathPattern = pathPattern;
+    }
 
-    private static final Long MAX_AGE_SECS = 3600L;
+    public Long getMaxAgeSeconds() {
+        return maxAgeSeconds;
+    }
+
+    public void setMaxAgeSeconds(Long maxAgeSeconds) {
+        this.maxAgeSeconds = maxAgeSeconds;
+    }
+
+    public List<String> getAllowedOriginPatterns() {
+        return allowedOriginPatterns;
+    }
+
+    public void setAllowedOriginPatterns(List<String> allowedOriginPatterns) {
+        this.allowedOriginPatterns = allowedOriginPatterns;
+    }
+
+    public List<String> getAllowedMethods() {
+        return allowedMethods;
+    }
+
+    public void setAllowedMethods(List<String> allowedMethods) {
+        this.allowedMethods = allowedMethods;
+    }
+
+    public List<String> getAllowedHeaders() {
+        return allowedHeaders;
+    }
+
+    public void setAllowedHeaders(List<String> allowedHeaders) {
+        this.allowedHeaders = allowedHeaders;
+    }
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOriginPatterns(ALLOWED_ORIGIN_PATTERNS);
-        config.setAllowedHeaders(ALLOWED_HEADERS);
-        config.setAllowedMethods(ALLOWED_METHODS);
-        config.setMaxAge(MAX_AGE_SECS);
+        config.setAllowedOriginPatterns(allowedOriginPatterns);
+        config.setAllowedHeaders(allowedHeaders);
+        config.setAllowedMethods(allowedMethods);
+        config.setMaxAge(maxAgeSeconds);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
+        source.registerCorsConfiguration(pathPattern, config);
         return new CorsFilter(source);
     }
 }
